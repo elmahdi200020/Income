@@ -1,0 +1,42 @@
+
+/* layout: one column, tabs at bottom on phone and top on wide screens */
+:root{--bg:#f3f6f6;--card:#fff;--ink:#12262a;--soft:#587077;--line:#d8e2e3;--accent:#0b6e77;--on:#fff;--good:#1d7a46;--warn:#96600a;--bad:#b3362c;--font:'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1719;--card:#162326;--ink:#e6eff0;--soft:#94abb0;--line:#2a3c40;--accent:#4bbdc6;--on:#06242a;--good:#63cc8d;--warn:#e3ad52;--bad:#f0857a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1719;--card:#162326;--ink:#e6eff0;--soft:#94abb0;--line:#2a3c40;--accent:#4bbdc6;--on:#06242a;--good:#63cc8d;--warn:#e3ad52;--bad:#f0857a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font);font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:6px 0 14px}h2{font-size:17px;margin:0}h3{font-size:14px;margin:16px 0 6px;color:var(--soft)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--soft);padding:14px 4px;font-weight:600;border-radius:0}
+nav button[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+@media (min-width:760px){nav{position:static;justify-content:center;border:0;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}nav button{flex:0 0 150px}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.danger{color:var(--bad)}
+button.link{border:0;background:none;padding:0;text-align:left;font-weight:600;min-height:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 10px;min-height:42px}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.line>div:first-child{min-width:0;overflow-wrap:anywhere}
+.right{text-align:right;flex:none}
+.soft{color:var(--soft);font-size:13px}
+.big{font-size:28px;font-weight:700}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}.stats b{display:block;font-size:18px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.month{display:flex;align-items:center;gap:8px;margin-bottom:12px}.month b{flex:1;text-align:center}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(5,20,22,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#sheet[hidden]{display:none}
+#sheet>div{background:var(--card);width:100%;max-width:520px;max-height:92%;overflow-y:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:760px){#sheet{align-items:center}#sheet>div{border-radius:16px}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:8px;z-index:20}
+#toast[hidden]{display:none}
+
+.big{overflow-wrap:anywhere}
