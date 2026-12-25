@@ -1,5 +1,5 @@
 /* Keeps the app's own files on the device so it opens without internet. Raise VERSION after changing any file. */
-const VERSION = "income-v1";
+const VERSION = "income-v2";
 const FILES = ["./", "index.html", "style.css", "config.js", "app.js", "store.js", "manifest.webmanifest",
   "icon-180.png", "icon-192.png", "icon-512.png",
   "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-firestore-compat.js"];

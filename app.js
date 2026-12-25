@@ -53,13 +53,15 @@ function monthBar(key,label){return '<div class="month">'+btn("‹","month",key+
 function sorted(a){return a.slice().sort(function(x,y){return String(x.name).localeCompare(y.name)})}
 
 /* ---------- views ---------- */
+function bar(part,whole){return '<div class="bar"><i style="width:'+(whole>0?Math.min(100,Math.round(part/whole*100)):0)+'%"></i></div>'}
+function avatar(name){return '<span class="avatar" aria-hidden="true">'+esc(String(name).trim().split(/\s+/).slice(0,2).map(function(w){return Array.from(w)[0]||""}).join("").toUpperCase())+"</span>"}
 function home(){
   var m=ui.pay,t=totals("",m),next=addM(m,1),h="<h1>Payouts</h1>"+monthBar("pay","Paid to you in");
   if(!S.centers.length)return h+'<div class="card"><h2>Start here</h2><p>1. Add your first center.<br>2. Add its groups with their fee and your percentage.<br>3. Add the students.</p>'+btn("Add a center","center","","primary")+"</div>";
-  h+='<div class="card"><div class="soft">Expected for '+mName(m)+'</div><div class="big">'+money(t.exp)+'</div><div class="stats"><div><span class="soft">Received</span><b class="good">'+money(t.got)+'</b></div><div><span class="soft">'+(t.owed<0?"Extra received":"Still owed, incl. earlier")+'</span><b class="'+(t.owed>0?"bad":"")+'">'+money(Math.abs(t.owed))+'</b></div><div><span class="soft">Building for '+mName(next)+'</span><b class="warn">'+money(totals("",next).exp)+"</b></div></div></div>";
+  h+='<div class="hero"><div class="soft">Expected for '+mName(m)+'</div><div class="big">'+money(t.exp)+"</div>"+bar(t.got,t.exp)+'<div class="stats"><div><span class="soft">Received</span><b>'+money(t.got)+'</b></div><div><span class="soft">'+(t.owed<0?"Extra received":"Still owed, incl. earlier")+"</span><b>"+money(Math.abs(t.owed))+'</b></div></div><div class="foot"><span class="soft">Building for '+mName(next)+"</span><b>"+money(totals("",next).exp)+"</b></div></div>";
   sorted(S.centers).forEach(function(c){
     var x=totals(c.id,m),ps=S.payments.filter(function(p){return p.centerId===c.id&&payoutP(p)===m});
-    h+='<div class="card"><div class="row"><h2>'+esc(c.name)+"</h2>"+btn("Record money received","receipt",c.id,"primary")+'</div><div class="stats"><div><span class="soft">Expected</span><b>'+money(x.exp)+'</b></div><div><span class="soft">Received</span><b class="good">'+money(x.got)+'</b></div><div><span class="soft">Balance owed</span><b class="'+(x.owed>0?"bad":"")+'">'+money(x.owed)+"</b></div></div>";
+    h+='<div class="card"><div class="row"><h2>'+esc(c.name)+"</h2>"+btn("Record money received","receipt",c.id,"primary")+"</div>"+bar(x.got,x.exp)+'<div class="stats"><div><span class="soft">Expected</span><b>'+money(x.exp)+'</b></div><div><span class="soft">Received</span><b class="good">'+money(x.got)+'</b></div><div><span class="soft">Balance owed</span><b class="'+(x.owed>0?"bad":"")+'">'+money(x.owed)+"</b></div></div>";
     S.groups.filter(function(g){return g.centerId===c.id}).forEach(function(g){
       var gp=ps.filter(function(p){return p.groupId===g.id});
       if(gp.length)h+='<div class="line"><div>'+esc(g.name)+'<div class="soft">'+money(sum(gp,function(p){return p.amount}))+" collected</div></div><div class=right>"+money(sum(gp,share))+"</div></div>"});
@@ -81,13 +83,13 @@ function fees(){
     var list=all.filter(function(s){var k=status(s,m).k;return (!ui.unpaid||k==="unpaid"||k==="partial")&&s.name.toLowerCase().indexOf(ui.q.toLowerCase())>=0});
     if(!list.length)return;any=true;
     var paid=all.filter(function(s){var k=status(s,m).k;return k==="paid"||k==="free"}).length;
-    h+='<div class="card"><div class="row"><h2>'+esc(c.name)+" · "+esc(g.name)+'</h2><span class="soft">'+paid+" of "+all.length+" paid · you get "+g.pct+"%</span></div>";
+    h+='<div class="card"><div class="row"><h2>'+esc(c.name)+" · "+esc(g.name)+'</h2><span class="pill">You get '+g.pct+'%</span></div>'+bar(paid,all.length)+'<div class="soft" style="margin-bottom:8px">'+paid+" of "+all.length+" paid</div>";
     list.forEach(function(s){
       var x=status(s,m),prev=addM(m,-1),ps=paysFor(s.id,m);
       var missed=m<=addM(THIS,1)&&active(s,prev)&&status(s,prev).k==="unpaid"&&!(s.kept||{})[m]&&x.k==="unpaid";
       var note=x.k==="paid"||x.k==="partial"?money(x.paid)+" of "+money(x.due)+" · your share in "+ps.map(function(p){return mName(payoutP(p))}).filter(function(v,i,a){return a.indexOf(v)===i}).join(", "):money(x.due);
-      h+='<div class="line"><div>'+btn(esc(s.name),"student",s.id,"link")+'<div class="soft">'+note+"</div></div><div class=right>"+(x.k==="paid"?'<b class="good">Paid</b>':x.k==="free"?'<span class="soft">Free</span>':btn(x.k==="partial"?"Paid rest":"Paid","pay",s.id,"primary"))+"</div></div>";
-      if(missed)h+='<div class="row" style="padding-bottom:9px"><span class="warn soft">Did not pay '+mName(prev)+".</span><span>"+btn("Keep","keep",s.id)+" "+btn("Leave out","out",s.id,"danger")+"</span></div>"});
+      h+='<div class="line">'+avatar(s.name)+"<div>"+btn(esc(s.name),"student",s.id,"link")+'<div class="soft">'+note+"</div></div><div class=right>"+(x.k==="paid"?'<span class="pill good">Paid</span>':x.k==="free"?'<span class="pill">Free</span>':btn(x.k==="partial"?"Paid rest":"Paid","pay",s.id,"primary"))+"</div></div>";
+      if(missed)h+='<div class="alert row"><span>Did not pay '+mName(prev)+".</span><span>"+btn("Keep","keep",s.id)+" "+btn("Leave out","out",s.id,"danger")+"</span></div>"});
     h+="</div>"});
   if(!any)h+='<div class="card">No students to show for '+mName(m)+". Add students in Centers, or change the filters.</div>";
   return h}
@@ -102,7 +104,7 @@ function setup(){
       var st=S.students.filter(function(s){return s.groupId===g.id}),on=st.filter(function(s){return active(s,THIS)}),off=st.filter(function(s){return !active(s,THIS)&&s.start<=THIS});
       h+='<h3>'+esc(g.name)+" · "+money(g.fee)+" · you get "+g.pct+"% · "+on.length+" students</h3><div>"+btn("Add students","addStudents",g.id)+" "+btn("Edit group","group",g.id)+"</div>";
       sorted(on).concat(sorted(st.filter(function(s){return s.start>THIS}))).forEach(function(s){
-        h+='<div class="line"><div>'+btn(esc(s.name),"student",s.id,"link")+'</div><div class="right soft">'+(s.fee==null?"group fee":money(s.fee))+(s.start>THIS?" · from "+mName(s.start):"")+"</div></div>"});
+        h+='<div class="line">'+avatar(s.name)+"<div>"+btn(esc(s.name),"student",s.id,"link")+'</div><div class="right soft">'+(s.fee==null?"group fee":money(s.fee))+(s.start>THIS?" · from "+mName(s.start):"")+"</div></div>"});
       sorted(off).forEach(function(s){h+='<div class="line"><div class="soft">'+esc(s.name)+" (left out)</div><div>"+btn("Bring back","back",s.id)+"</div></div>"})});
     h+='<div class="actions">'+btn("Add a group","group","new:"+c.id)+"</div></div>"});
   return h}
@@ -120,11 +122,12 @@ function reports(){
    '<div class="card"><h2>Your share by group</h2><div class="scroll"><table>'+gr+"</table></div></div>"+
    '<div class="card"><h2>Backup</h2><p class="soft">Save a copy once a month. The spreadsheet file opens in Excel or Numbers.</p><div class="actions">'+btn("Save backup","backup","","primary")+btn("Save payments spreadsheet","csv")+'</div><label for="restore">Restore from a backup file</label><input id="restore" type="file" accept=".json,application/json"></div>'+syncCard()}
 
+var ICONS={home:"M3 7h15a3 3 0 013 3v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l12-4v4M16 14h1",fees:"M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9",setup:"M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 10h3a1 1 0 011 1v10M2 21h20M8 8h4M8 12h4M8 16h4",reports:"M5 20v-6M12 20V4M19 20v-10"};
 var TABS=[["home","Payouts",home],["fees","Fees",fees],["setup","Centers",setup],["reports","Reports",reports]];
 function render(){
   if(Object.keys(loaded).length<NAMES.length)return;
   var f=document.activeElement,id=f&&f.id,pos=id==="fQ"?f.selectionStart:null;
-  $("#nav").innerHTML=TABS.map(function(t){return '<button data-a="tab" data-id="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+">"+t[1]+"</button>"}).join("");
+  $("#nav").innerHTML=TABS.map(function(t){return '<button data-a="tab" data-id="'+t[0]+'"'+(ui.tab===t[0]?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[t[0]]+'"/></svg>'+t[1]+"</button>"}).join("");
   $("#app").innerHTML=TABS.find(function(t){return t[0]===ui.tab})[2]();
   if(id&&$("#app #"+id)){var e=$("#"+id);e.focus({preventScroll:true});if(pos!=null)e.setSelectionRange(pos,pos)}}
 
